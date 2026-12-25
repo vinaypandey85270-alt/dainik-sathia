@@ -1,269 +1,1004 @@
-```html
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <!-- मेटा टैग और रिस्पॉन्सिव व्यूपोर्ट -->
+    <!-- दैनिक साथी v2 - मेटा टैग और रिस्पॉन्सिव व्यूपोर्ट -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>दैनिक साथी - स्मार्ट पर्सनल ऐप</title>
 
-    <!-- Tailwind CSS लोड करना -->
+    <!-- Tailwind CSS और सुरक्षित कॉन्फ़िगरेशन -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // Tailwind डार्क मोड और फ़ॉन्ट कॉन्फ़िगरेशन
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
+        // अगर CDN लोड हो गया हो तभी कॉन्फ़िगर करें ताकि कोई एरर न आए
+        if (window.tailwind) {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif']
                         }
                     }
                 }
-            }
+            };
         }
     </script>
 
-    <!-- Google Fonts: हिंदी और अंग्रेज़ी की साफ़ पठनीयता के लिए -->
+    <!-- Google Fonts: हिंदी और अंग्रेज़ी फ़ॉन्ट -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- स्मूथ ट्रांज़िशन और कस्टम स्क्रॉलबार के लिए हल्का स्टाइल -->
+    <!-- हल्का एनीमेशन और मोबाइल फ्रेंडली स्टाइल -->
     <style>
         body {
             font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        /* स्क्रीन बदलने पर स्मूथ फ़ेड एनीमेशन */
-        .tab-panel {
-            animation: fadeSlideUp 0.25s ease-out;
+        .tab-panel { animation: fadeUp 0.22s ease-out; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes fadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        /* मोबाइल जैसा क्लीन स्क्रॉलबार */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.28);
-            border-radius: 9999px;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200 overflow-x-hidden">
 
     <!-- डेस्कटॉप साइडबार नेविगेशन -->
     <aside class="hidden md:flex md:flex-col md:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 sticky top-0 h-screen shrink-0 z-30">
-        <!-- ब्रांड लोगो -->
         <div class="flex items-center gap-3 px-2 py-3 mb-4">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 4.86L20 8.67l-4 3.9.94 5.5L12 15.48l-4.94 2.59.94-5.5-4-3.9 5.6-.81L12 3z"/>
-                </svg>
-            </div>
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30">✨</div>
             <div>
                 <h1 class="font-bold text-lg leading-tight" data-i18n="appName">दैनिक साथी</h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="appTagline">आपका स्मार्ट सहायक</p>
             </div>
         </div>
-
-        <!-- डेस्कटॉप नेविगेशन बटन -->
         <nav class="flex-1 space-y-1.5" id="desktopNav">
-            <button data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
-                <span data-i18n="navHome">होम</span>
-            </button>
-            <button data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2m4-4H9m12 0a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                <span data-i18n="navExpenses">खर्चा हिसाब</span>
-            </button>
-            <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span data-i18n="navTasks">मेरे काम</span>
-            </button>
-            <button data-tab="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                <span data-i18n="navNotes">नोट्स</span>
-            </button>
-            <button data-tab="calc" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
-                <span data-i18n="navCalc">कैलकुलेटर</span>
-            </button>
+            <button type="button" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left transition-all">🏠 <span data-i18n="navHome">होम</span></button>
+            <button type="button" data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left transition-all">💰 <span data-i18n="navExpenses">खर्चा हिसाब</span></button>
+            <button type="button" data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left transition-all">✅ <span data-i18n="navTasks">मेरे काम</span></button>
+            <button type="button" data-tab="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left transition-all">📝 <span data-i18n="navNotes">नोट्स</span></button>
+            <button type="button" data-tab="calc" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left transition-all">🧮 <span data-i18n="navCalc">कैलकुलेटर</span></button>
         </nav>
-
-        <!-- साइडबार फ़ुटर: सेटिंग और डेटा रीसेट -->
-        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <button id="sidebarResetBtn" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                <span data-i18n="resetData">डेटा साफ़ करें</span>
-            </button>
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" id="sidebarResetBtn" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">🗑️ <span data-i18n="resetData">डेटा साफ़ करें</span></button>
         </div>
     </aside>
 
     <!-- मुख्य कंटेंट एरिया -->
     <div class="flex-1 flex flex-col min-h-screen w-full">
-
-        <!-- टॉप हेडर बार -->
-        <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <!-- मोबाइल लोगो -->
-                <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 4.86L20 8.67l-4 3.9.94 5.5L12 15.48l-4.94 2.59.94-5.5-4-3.9 5.6-.81L12 3z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h2 id="pageTitle" class="font-bold text-base sm:text-lg leading-tight" data-i18n="navHome">होम</h2>
-                    <p id="currentDateText" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400"></p>
+        <!-- टॉप हेडर -->
+        <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shrink-0">✨</div>
+                <div class="min-w-0">
+                    <h2 id="pageTitle" class="font-bold text-base sm:text-lg leading-tight truncate" data-i18n="navHome">होम</h2>
+                    <p id="currentDateText" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate"></p>
                 </div>
             </div>
-
-            <!-- राइट कंट्रोल बटन: भाषा और थीम -->
-            <div class="flex items-center gap-2">
-                <button id="langToggleBtn" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700" title="भाषा बदलें">
-                    EN / हिंदी
-                </button>
-                <button id="themeToggleBtn" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors border border-slate-200 dark:border-slate-700" aria-label="Theme Toggle">
-                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="langToggleBtn" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">EN / हिंदी</button>
+                <button type="button" id="themeToggleBtn" class="p-2 rounded-xl text-base bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Theme Toggle">🌙</button>
             </div>
         </header>
 
-        <!-- स्क्रॉल करने योग्य मुख्य पैनल -->
+        <!-- अनपेक्षित एरर दिखने पर चेतावनी बॉक्स -->
+        <div id="errorBanner" class="hidden mx-4 mt-3 p-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs"></div>
+
+        <!-- सभी टैब पैनल -->
         <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-10 space-y-5">
 
-            <!-- ================= टैब 1: होम डैशबोर्ड ================= -->
+            <!-- टैब 1: होम डैशबोर्ड -->
             <section id="tab-home" class="tab-panel space-y-5">
-                <!-- स्वागत कार्ड -->
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-5 sm:p-7 shadow-xl shadow-indigo-500/20">
-                    <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
-                    <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-300/20 blur-2xl"></div>
-                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div>
-                            <p id="greetingText" class="text-indigo-100 text-sm font-medium mb-1">नमस्ते 👋</p>
-                            <h3 class="text-2xl sm:text-3xl font-bold tracking-tight" data-i18n="heroTitle">आपका दिन शुभ हो!</h3>
-                            <p class="text-indigo-100/90 text-xs sm:text-sm mt-1.5" data-i18n="heroSub">अपने खर्च, काम और नोट्स एक ही जगह संभालें।</p>
-                        </div>
-                        <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
-                            <p class="text-xs text-indigo-100" data-i18n="currentBalance">मौजूदा बैलेंस</p>
-                            <p id="homeBalance" class="text-2xl font-bold mt-0.5">₹0</p>
-                        </div>
+                <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-5 sm:p-7 shadow-xl shadow-indigo-500/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <p id="greetingText" class="text-indigo-100 text-sm font-medium mb-1">नमस्ते 👋</p>
+                        <h3 class="text-2xl sm:text-3xl font-bold tracking-tight" data-i18n="heroTitle">आपका दिन शुभ हो!</h3>
+                        <p class="text-indigo-100/90 text-xs sm:text-sm mt-1.5" data-i18n="heroSub">अपने खर्च, काम और नोट्स एक ही जगह संभालें।</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
+                        <p class="text-xs text-indigo-100" data-i18n="currentBalance">मौजूदा बैलेंस</p>
+                        <p id="homeBalance" class="text-2xl font-bold mt-0.5">₹0</p>
                     </div>
                 </div>
 
-                <!-- समरी कार्ड ग्रिड -->
+                <!-- समरी कार्ड -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                    <button onclick="switchTab('expenses')" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
-                        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
-                        </div>
+                    <button type="button" data-tab="expenses" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-lg mb-2.5">📉</div>
                         <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="totalExpense">कुल खर्च</p>
-                        <p id="homeExpense" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">₹0</p>
+                        <p id="homeExpense" class="text-lg sm:text-xl font-bold mt-0.5">₹0</p>
                     </button>
-
-                    <button onclick="switchTab('tasks')" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                        </div>
+                    <button type="button" data-tab="tasks" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-lg mb-2.5">📋</div>
                         <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="pendingTasks">बाकी काम</p>
-                        <p id="homeTasksCount" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">0</p>
+                        <p id="homeTasksCount" class="text-lg sm:text-xl font-bold mt-0.5">0</p>
                     </button>
-
-                    <button onclick="switchTab('notes')" class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
-                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-2 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
-                        </div>
+                    <button type="button" data-tab="notes" class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-lg mb-2.5">🗒️</div>
                         <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="savedNotes">सेव नोट्स</p>
-                        <p id="homeNotesCount" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">0</p>
+                        <p id="homeNotesCount" class="text-lg sm:text-xl font-bold mt-0.5">0</p>
                     </button>
                 </div>
 
-                <!-- त्वरित बटन (Quick Actions) -->
+                <!-- त्वरित बटन -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
                     <h4 class="font-bold text-sm sm:text-base mb-3" data-i18n="quickActions">त्वरित काम</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <button onclick="quickAction('expense')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-medium transition-colors">
-                            <span class="text-xl">➕</span>
-                            <span data-i18n="addExpenseBtn">खर्च जोड़ें</span>
-                        </button>
-                        <button onclick="quickAction('task')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium transition-colors">
-                            <span class="text-xl">✅</span>
-                            <span data-i18n="addTaskBtn">नया काम</span>
-                        </button>
-                        <button onclick="quickAction('note')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-medium transition-colors">
-                            <span class="text-xl">📝</span>
-                            <span data-i18n="addNoteBtn">नोट लिखें</span>
-                        </button>
-                        <button onclick="switchTab('calc')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-medium transition-colors">
-                            <span class="text-xl">🧮</span>
-                            <span data-i18n="openCalcBtn">कैलकुलेटर</span>
-                        </button>
+                        <button type="button" data-quick="expense" class="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-medium active:scale-95 transition"><span class="text-xl">➕</span><span data-i18n="addExpenseBtn">खर्च जोड़ें</span></button>
+                        <button type="button" data-quick="task" class="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium active:scale-95 transition"><span class="text-xl">✅</span><span data-i18n="addTaskBtn">नया काम</span></button>
+                        <button type="button" data-quick="note" class="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-medium active:scale-95 transition"><span class="text-xl">📝</span><span data-i18n="addNoteBtn">नोट लिखें</span></button>
+                        <button type="button" data-tab="calc" class="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-medium active:scale-95 transition"><span class="text-xl">🧮</span><span data-i18n="openCalcBtn">कैलकुलेटर</span></button>
                     </div>
                 </div>
 
-                <!-- हाल की गतिविधि (Recent Activity) -->
+                <!-- हाल के काम और खर्च -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="font-bold text-sm sm:text-base" data-i18n="recentTasks">आने वाले काम</h4>
-                            <button onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="seeAll">सभी देखें</button>
+                            <button type="button" data-tab="tasks" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400" data-i18n="seeAll">सभी देखें</button>
                         </div>
                         <div id="homeRecentTasks" class="space-y-2"></div>
                     </div>
-
                     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="font-bold text-sm sm:text-base" data-i18n="recentExpenses">हाल के लेन-देन</h4>
-                            <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="seeAll">सभी देखें</button>
+                            <button type="button" data-tab="expenses" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400" data-i18n="seeAll">सभी देखें</button>
                         </div>
                         <div id="homeRecentExpenses" class="space-y-2"></div>
                     </div>
                 </div>
 
-                <!-- मोबाइल डेटा रीसेट बटन -->
-                <div class="md:hidden pt-1 text-center">
-                    <button id="mobileResetBtn" class="inline-flex items-center gap-1.5 text-xs text-rose-500 hover:text-rose-600 py-2 px-3 rounded-xl">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        <span data-i18n="resetData">डेटा साफ़ करें</span>
-                    </button>
+                <!-- मोबाइल रीसेट बटन -->
+                <div class="md:hidden text-center">
+                    <button type="button" id="mobileResetBtn" class="text-xs text-rose-500 py-2 px-3 rounded-xl">🗑️ <span data-i18n="resetData">डेटा साफ़ करें</span></button>
                 </div>
             </section>
 
-            <!-- ================= टैब 2: खर्चा हिसाब ================= -->
+            <!-- टैब 2: खर्चा हिसाब -->
             <section id="tab-expenses" class="tab-panel hidden space-y-5">
-                <!-- आय / खर्च / बैलेंस कार्ड -->
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
                     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4">
                         <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="income">आमदनी</p>
                         <p id="expTotalIncome" class="text-sm sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate">₹0</p>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-s
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4">
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="expense">खर्च</p>
+                        <p id="expTotalExpense" class="text-sm sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-1 truncate">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4">
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="balance">बचत</p>
+                        <p id="expBalance" class="text-sm sm:text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1 truncate">₹0</p>
+                    </div>
+                </div>
+
+                <!-- लेन-देन फ़ॉर्म -->
+                <form id="expenseForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+                    <h4 class="font-bold text-sm sm:text-base" data-i18n="addTransaction">नया लेन-देन जोड़ें</h4>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                        <button type="button" data-tx-type="expense" class="tx-type-btn py-2 rounded-lg text-sm font-semibold transition-all" data-i18n="expense">खर्च</button>
+                        <button type="button" data-tx-type="income" class="tx-type-btn py-2 rounded-lg text-sm font-semibold transition-all" data-i18n="income">आमदनी</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="expTitle" type="text" required placeholder="किस चीज़ के लिए?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <input id="expAmount" type="number" step="0.01" min="0.01" required placeholder="रकम (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <select id="expCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                        <input id="expDate" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20" data-i18n="saveEntry">एंट्री सेव करें</button>
+                </form>
+
+                <!-- श्रेणी अनुसार ब्यौरा -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <h4 class="font-bold text-sm sm:text-base" data-i18n="spendingBreakdown">खर्च का ब्यौरा</h4>
+                    <div id="categoryBreakdownList" class="space-y-2.5"></div>
+                </div>
+
+                <!-- हिसाब सूची -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-bold text-sm sm:text-base" data-i18n="transactionHistory">हिसाब की सूची</h4>
+                        <div class="flex gap-1.5">
+                            <button type="button" data-exp-filter="all" class="exp-filter px-3 py-1 rounded-lg text-xs font-semibold" data-i18n="filterAll">सभी</button>
+                            <button type="button" data-exp-filter="expense" class="exp-filter px-3 py-1 rounded-lg text-xs font-semibold" data-i18n="expense">खर्च</button>
+                            <button type="button" data-exp-filter="income" class="exp-filter px-3 py-1 rounded-lg text-xs font-semibold" data-i18n="income">आमदनी</button>
+                        </div>
+                    </div>
+                    <div id="expenseList" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- टैब 3: मेरे काम (To-Do) -->
+            <section id="tab-tasks" class="tab-panel hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold" data-i18n="taskProgress">आज की प्रगति</span>
+                        <span id="taskProgressLabel" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div id="taskProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between mt-2.5">
+                        <p id="taskStatsText" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                        <button type="button" id="clearCompletedTasksBtn" class="text-xs font-medium text-rose-600 dark:text-rose-400 hidden" data-i18n="clearDone">पूरे हुए हटाएं</button>
+                    </div>
+                </div>
+
+                <form id="taskForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="taskInput" type="text" required placeholder="कौन सा काम करना है?" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <select id="taskPriority" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm sm:w-36"></select>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shrink-0" data-i18n="addBtn">जोड़ें</button>
+                    </div>
+                </form>
+
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" data-task-filter="all" class="task-filter px-4 py-1.5 rounded-xl text-xs font-semibold shrink-0" data-i18n="filterAll">सभी</button>
+                    <button type="button" data-task-filter="pending" class="task-filter px-4 py-1.5 rounded-xl text-xs font-semibold shrink-0" data-i18n="filterPending">बाकी</button>
+                    <button type="button" data-task-filter="done" class="task-filter px-4 py-1.5 rounded-xl text-xs font-semibold shrink-0" data-i18n="filterDone">पूरे हुए</button>
+                </div>
+                <div id="taskList" class="space-y-2.5"></div>
+            </section>
+
+            <!-- टैब 4: नोट्स -->
+            <section id="tab-notes" class="tab-panel hidden space-y-5">
+                <form id="noteForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h4 id="noteFormTitle" class="font-bold text-sm sm:text-base" data-i18n="newNote">नया नोट लिखें</h4>
+                        <button type="button" id="cancelNoteEditBtn" class="hidden text-xs font-medium text-slate-500" data-i18n="cancel">रद्द करें</button>
+                    </div>
+                    <input type="hidden" id="noteEditId">
+                    <input id="noteTitle" type="text" required placeholder="शीर्षक (Title)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <textarea id="noteContent" rows="3" required placeholder="अपना नोट यहाँ लिखें..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-note-color="indigo" class="note-color-dot w-7 h-7 rounded-full bg-indigo-500" aria-label="Indigo"></button>
+                            <button type="button" data-note-color="amber" class="note-color-dot w-7 h-7 rounded-full bg-amber-400" aria-label="Amber"></button>
+                            <button type="button" data-note-color="emerald" class="note-color-dot w-7 h-7 rounded-full bg-emerald-500" aria-label="Emerald"></button>
+                            <button type="button" data-note-color="rose" class="note-color-dot w-7 h-7 rounded-full bg-rose-500" aria-label="Rose"></button>
+                        </div>
+                        <button type="submit" id="saveNoteBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm" data-i18n="saveNote">नोट सेव करें</button>
+                    </div>
+                </form>
+
+                <input id="noteSearch" type="text" placeholder="नोट्स खोजें..." class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div id="notesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </section>
+
+            <!-- टैब 5: स्मार्ट कैलकुलेटर -->
+            <section id="tab-calc" class="tab-panel hidden">
+                <div class="max-w-sm mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl p-4 text-right min-h-[108px] flex flex-col justify-end break-all">
+                        <div id="calcExpression" class="text-sm text-slate-500 dark:text-slate-400 min-h-[20px]"></div>
+                        <div id="calcDisplay" class="text-3xl sm:text-4xl font-bold mt-1">0</div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2.5" id="calcKeypad">
+                        <button type="button" data-action="clear" class="py-4 rounded-2xl font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 active:scale-95">C</button>
+                        <button type="button" data-action="backspace" class="py-4 rounded-2xl font-bold bg-slate-200 dark:bg-slate-700 active:scale-95">⌫</button>
+                        <button type="button" data-val="%" class="py-4 rounded-2xl font-bold bg-slate-200 dark:bg-slate-700 active:scale-95">%</button>
+                        <button type="button" data-val="÷" class="py-4 rounded-2xl font-bold text-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 active:scale-95">÷</button>
+                        <button type="button" data-val="7" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">7</button>
+                        <button type="button" data-val="8" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">8</button>
+                        <button type="button" data-val="9" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">9</button>
+                        <button type="button" data-val="×" class="py-4 rounded-2xl font-bold text-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 active:scale-95">×</button>
+                        <button type="button" data-val="4" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">4</button>
+                        <button type="button" data-val="5" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">5</button>
+                        <button type="button" data-val="6" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">6</button>
+                        <button type="button" data-val="-" class="py-4 rounded-2xl font-bold text-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 active:scale-95">−</button>
+                        <button type="button" data-val="1" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">1</button>
+                        <button type="button" data-val="2" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">2</button>
+                        <button type="button" data-val="3" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">3</button>
+                        <button type="button" data-val="+" class="py-4 rounded-2xl font-bold text-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 active:scale-95">+</button>
+                        <button type="button" data-val="00" class="py-4 rounded-2xl font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">00</button>
+                        <button type="button" data-val="0" class="py-4 rounded-2xl font-semibold text-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">0</button>
+                        <button type="button" data-val="." class="py-4 rounded-2xl font-bold text-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 active:scale-95">.</button>
+                        <button type="button" data-action="equals" class="py-4 rounded-2xl font-bold text-xl bg-indigo-600 text-white shadow-md shadow-indigo-500/30 active:scale-95">=</button>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-semibold text-slate-500" data-i18n="calcHistory">हिसाब का इतिहास</span>
+                            <button type="button" id="clearCalcHistoryBtn" class="text-[11px] text-rose-500" data-i18n="clearBtn">साफ़ करें</button>
+                        </div>
+                        <div id="calcHistoryList" class="space-y-1 max-h-28 overflow-y-auto text-right text-xs text-slate-500"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- मोबाइल बॉटम नेविगेशन बार -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1">
+        <button type="button" data-tab="home" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium"><span class="text-base leading-none mb-1">🏠</span><span data-i18n="navHomeShort">होम</span></button>
+        <button type="button" data-tab="expenses" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium"><span class="text-base leading-none mb-1">💰</span><span data-i18n="navExpensesShort">हिसाब</span></button>
+        <button type="button" data-tab="tasks" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium"><span class="text-base leading-none mb-1">✅</span><span data-i18n="navTasksShort">काम</span></button>
+        <button type="button" data-tab="notes" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium"><span class="text-base leading-none mb-1">📝</span><span data-i18n="navNotesShort">नोट्स</span></button>
+        <button type="button" data-tab="calc" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium"><span class="text-base leading-none mb-1">🧮</span><span data-i18n="navCalcShort">कैलक.</span></button>
+    </nav>
+
+    <!-- कस्टम टोस्ट मैसेज -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+        <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl"></div>
+    </div>
+
+    <!-- कस्टम कन्फ़र्मेशन मोडल -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 id="confirmTitle" class="text-base font-bold"></h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <div class="flex gap-2.5 justify-end">
+                <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800" data-i18n="cancel">रद्द करें</button>
+                <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white" data-i18n="confirmYes">हाँ, साफ़ करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ऐप का पूरा जावास्क्रिप्ट लॉजिक (कॉम्पैक्ट और सुरक्षित) -->
+    <script>
+        (function () {
+            'use strict';
+
+            // ग्लोबल एरर होने पर स्क्रीन पर सूचना दिखाएं
+            window.addEventListener('error', function (ev) {
+                var box = document.getElementById('errorBanner');
+                if (box && ev && ev.message) {
+                    box.textContent = 'App Error: ' + ev.message;
+                    box.classList.remove('hidden');
+                }
+            });
+
+            // 1. हिंदी और अंग्रेज़ी अनुवाद शब्दकोश
+            var I18N = {
+                hi: {
+                    appName: 'दैनिक साथी', appTagline: 'आपका स्मार्ट सहायक',
+                    navHome: 'होम डैशबोर्ड', navHomeShort: 'होम', navExpenses: 'खर्चा हिसाब', navExpensesShort: 'हिसाब',
+                    navTasks: 'मेरे काम', navTasksShort: 'काम', navNotes: 'नोट्स', navNotesShort: 'नोट्स',
+                    navCalc: 'कैलकुलेटर', navCalcShort: 'कैलक.', heroTitle: 'आपका दिन शुभ हो!',
+                    heroSub: 'अपने खर्च, काम और नोट्स एक ही जगह संभालें।', currentBalance: 'मौजूदा बैलेंस',
+                    totalExpense: 'कुल खर्च', pendingTasks: 'बाकी काम', savedNotes: 'सेव नोट्स',
+                    quickActions: 'त्वरित काम', addExpenseBtn: 'खर्च जोड़ें', addTaskBtn: 'नया काम',
+                    addNoteBtn: 'नोट लिखें', openCalcBtn: 'कैलकुलेटर', recentTasks: 'आने वाले काम',
+                    recentExpenses: 'हाल के लेन-देन', seeAll: 'सभी देखें', income: 'आमदनी', expense: 'खर्च',
+                    balance: 'बचत', addTransaction: 'नया लेन-देन जोड़ें', saveEntry: 'एंट्री सेव करें',
+                    spendingBreakdown: 'खर्च का ब्यौरा', transactionHistory: 'हिसाब की सूची',
+                    filterAll: 'सभी', filterPending: 'बाकी', filterDone: 'पूरे हुए',
+                    taskProgress: 'आज की प्रगति', clearDone: 'पूरे हुए हटाएं', addBtn: 'जोड़ें',
+                    newNote: 'नया नोट लिखें', editNote: 'नोट बदलें', cancel: 'रद्द करें',
+                    saveNote: 'नोट सेव करें', updateNote: 'अपडेट करें', calcHistory: 'हिसाब का इतिहास',
+                    clearBtn: 'साफ़ करें', resetData: 'डेटा साफ़ करें', confirmYes: 'हाँ, साफ़ करें',
+                    confirmResetTitle: 'सभी डेटा हटाएं?', confirmResetMsg: 'क्या आप सभी खर्च, काम और नोट्स मिटाना चाहते हैं?',
+                    greetMorning: 'शुभ प्रभात ☀️', greetAfternoon: 'शुभ दोपहर 🌤️', greetEvening: 'शुभ संध्या 🌙',
+                    noTasksYet: 'अभी कोई बाकी काम नहीं है।', noExpensesYet: 'अभी कोई लेन-देन नहीं है।',
+                    noNotesYet: 'कोई नोट नहीं मिला। नया नोट लिखें!', noBreakdown: 'खर्च जोड़ने के बाद यहाँ ब्यौरा दिखेगा।',
+                    noCalcHistory: 'अभी कोई गणना नहीं हुई।', phExpTitle: 'किस चीज़ के लिए? (जैसे: सब्जी, वेतन)',
+                    phExpAmount: 'रकम (₹)', phTask: 'कौन सा काम करना है?', phNoteTitle: 'शीर्षक (Title)',
+                    phNoteContent: 'अपना नोट यहाँ लिखें...', phNoteSearch: 'नोट्स खोजें...',
+                    toastExpAdded: 'लेन-देन सेव हो गया!', toastTaskAdded: 'नया काम जुड़ गया!',
+                    toastNoteSaved: 'नोट सेव हो गया!', toastNoteUpdated: 'नोट अपडेट हो गया!',
+                    toastDeleted: 'हटा दिया गया।', toastReset: 'सारा डेटा साफ़ हो गया।',
+                    badExpr: 'गलत गणना',
+                    tasksFmt: function (d, t) { return t + ' में से ' + d + ' काम पूरे'; },
+                    categories: {
+                        expense: [
+                            { id: 'food', label: 'खाना / राशन', icon: '🍲', color: 'bg-orange-500' },
+                            { id: 'travel', label: 'यात्रा / पेट्रोल', icon: '🛵', color: 'bg-sky-500' },
+                            { id: 'bills', label: 'बिल / रिचार्ज', icon: '💡', color: 'bg-violet-500' },
+                            { id: 'shopping', label: 'खरीदारी', icon: '🛍️', color: 'bg-pink-500' },
+                            { id: 'health', label: 'सेहत / दवाई', icon: '💊', color: 'bg-emerald-500' },
+                            { id: 'other', label: 'अन्य', icon: '📌', color: 'bg-slate-500' }
+                        ],
+                        income: [
+                            { id: 'salary', label: 'वेतन / कमाई', icon: '💼', color: 'bg-emerald-500' },
+                            { id: 'business', label: 'व्यापार', icon: '🏪', color: 'bg-teal-500' },
+                            { id: 'gift', label: 'बोनस / उपहार', icon: '🎁', color: 'bg-indigo-500' },
+                            { id: 'other_inc', label: 'अन्य आय', icon: '💰', color: 'bg-amber-500' }
+                        ]
+                    },
+                    priorities: {
+                        high: { label: 'ज़रूरी', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+                        medium: { label: 'सामान्य', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+                        low: { label: 'आराम से', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' }
+                    }
+                },
+                en: {
+                    appName: 'Dainik Sathi', appTagline: 'Your Smart Assistant',
+                    navHome: 'Home Dashboard', navHomeShort: 'Home', navExpenses: 'Expense Tracker', navExpensesShort: 'Expenses',
+                    navTasks: 'My Tasks', navTasksShort: 'Tasks', navNotes: 'Notes', navNotesShort: 'Notes',
+                    navCalc: 'Calculator', navCalcShort: 'Calc', heroTitle: 'Have a great day!',
+                    heroSub: 'Manage expenses, tasks, and notes in one place.', currentBalance: 'Current Balance',
+                    totalExpense: 'Total Expense', pendingTasks: 'Pending Tasks', savedNotes: 'Saved Notes',
+                    quickActions: 'Quick Actions', addExpenseBtn: 'Add Expense', addTaskBtn: 'New Task',
+                    addNoteBtn: 'Write Note', openCalcBtn: 'Calculator', recentTasks: 'Upcoming Tasks',
+                    recentExpenses: 'Recent Transactions', seeAll: 'See all', income: 'Income', expense: 'Expense',
+                    balance: 'Balance', addTransaction: 'Add Transaction', saveEntry: 'Save Entry',
+                    spendingBreakdown: 'Spending Breakdown', transactionHistory: 'Transaction History',
+                    filterAll: 'All', filterPending: 'Pending', filterDone: 'Completed',
+                    taskProgress: "Today's Progress", clearDone: 'Clear completed', addBtn: 'Add',
+                    newNote: 'Create Note', editNote: 'Edit Note', cancel: 'Cancel',
+                    saveNote: 'Save Note', updateNote: 'Update', calcHistory: 'History',
+                    clearBtn: 'Clear', resetData: 'Reset Data', confirmYes: 'Yes, Clear',
+                    confirmResetTitle: 'Clear all data?', confirmResetMsg: 'Delete all expenses, tasks, and notes?',
+                    greetMorning: 'Good Morning ☀️', greetAfternoon: 'Good Afternoon 🌤️', greetEvening: 'Good Evening 🌙',
+                    noTasksYet: 'No pending tasks right now.', noExpensesYet: 'No transactions added yet.',
+                    noNotesYet: 'No notes found. Create your first note!', noBreakdown: 'Add an expense to view breakdown.',
+                    noCalcHistory: 'No calculations yet.', phExpTitle: 'Description (e.g. Groceries, Salary)',
+                    phExpAmount: 'Amount (₹)', phTask: 'What needs to be done?', phNoteTitle: 'Title',
+                    phNoteContent: 'Write your note here...', phNoteSearch: 'Search notes...',
+                    toastExpAdded: 'Transaction saved!', toastTaskAdded: 'Task added!',
+                    toastNoteSaved: 'Note saved!', toastNoteUpdated: 'Note updated!',
+                    toastDeleted: 'Item deleted.', toastReset: 'All data cleared.',
+                    badExpr: 'Invalid',
+                    tasksFmt: function (d, t) { return d + ' of ' + t + ' tasks completed'; },
+                    categories: {
+                        expense: [
+                            { id: 'food', label: 'Food & Groceries', icon: '🍲', color: 'bg-orange-500' },
+                            { id: 'travel', label: 'Travel / Fuel', icon: '🛵', color: 'bg-sky-500' },
+                            { id: 'bills', label: 'Bills & Recharge', icon: '💡', color: 'bg-violet-500' },
+                            { id: 'shopping', label: 'Shopping', icon: '🛍️', color: 'bg-pink-500' },
+                            { id: 'health', label: 'Health / Meds', icon: '💊', color: 'bg-emerald-500' },
+                            { id: 'other', label: 'Other', icon: '📌', color: 'bg-slate-500' }
+                        ],
+                        income: [
+                            { id: 'salary', label: 'Salary', icon: '💼', color: 'bg-emerald-500' },
+                            { id: 'business', label: 'Business', icon: '🏪', color: 'bg-teal-500' },
+                            { id: 'gift', label: 'Bonus / Gift', icon: '🎁', color: 'bg-indigo-500' },
+                            { id: 'other_inc', label: 'Other Income', icon: '💰', color: 'bg-amber-500' }
+                        ]
+                    },
+                    priorities: {
+                        high: { label: 'High', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+                        medium: { label: 'Normal', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+                        low: { label: 'Low', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' }
+                    }
+                }
+            };
+
+            var STORAGE_KEY = 'dainik_sathi_app_state_v1';
+            var NOTE_CLS = {
+                indigo: 'bg-indigo-50/80 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-900',
+                amber: 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900',
+                emerald: 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900',
+                rose: 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900'
+            };
+
+            function $(id) { return document.getElementById(id); }
+            function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+            function todayISO() {
+                var d = new Date();
+                return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            }
+            function esc(s) {
+                return String(s || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+            function fmtINR(n) {
+                var v = Number(n) || 0;
+                return (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            }
+
+            // 2. सुरक्षित स्टोरेज और डिफ़ॉल्ट डेटा
+            function getDefaultState() {
+                var today = todayISO();
+                return {
+                    lang: 'hi', theme: 'light', activeTab: 'home',
+                    expenses: [
+                        { id: uid(), type: 'income', title: 'महीने की आय', amount: 25000, category: 'salary', date: today },
+                        { id: uid(), type: 'expense', title: 'राशन और सब्ज़ी', amount: 1450, category: 'food', date: today },
+                        { id: uid(), type: 'expense', title: 'मोबाइल रिचार्ज', amount: 299, category: 'bills', date: today },
+                        { id: uid(), type: 'expense', title: 'पेट्रोल', amount: 500, category: 'travel', date: today }
+                    ],
+                    tasks: [
+                        { id: uid(), title: 'सुबह 20 मिनट टहलना', priority: 'high', done: true },
+                        { id: uid(), title: 'बिजली का बिल चेक करना', priority: 'medium', done: false },
+                        { id: uid(), title: 'शाम को बाज़ार से दूध लाना', priority: 'low', done: false }
+                    ],
+                    notes: [
+                        { id: uid(), title: 'दैनिक साथी में आपका स्वागत है ✨', content: 'आपके खर्च, काम और नोट्स सुरक्षित रूप से इसी फ़ोन में सेव होते हैं।', color: 'indigo', pinned: true, updatedAt: Date.now() },
+                        { id: uid(), title: 'शॉपिंग लिस्ट', content: 'आटा 5 किलो, दाल, चाय पत्ती, साबुन।', color: 'amber', pinned: false, updatedAt: Date.now() - 50000 }
+                    ],
+                    calcHistory: []
+                };
+            }
+
+            var state, txType = 'expense', expFilter = 'all', taskFilter = 'all', noteColor = 'indigo', toastTimer = null;
+            var calcInput = '', calcLastExpr = '';
+
+            function loadState() {
+                var def = getDefaultState();
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return def;
+                    var p = JSON.parse(raw);
+                    if (!p || typeof p !== 'object') return def;
+                    var validTabs = ['home', 'expenses', 'tasks', 'notes', 'calc'];
+                    return {
+                        lang: p.lang === 'en' ? 'en' : 'hi',
+                        theme: p.theme === 'dark' ? 'dark' : 'light',
+                        activeTab: validTabs.indexOf(p.activeTab) !== -1 ? p.activeTab : 'home',
+                        expenses: Array.isArray(p.expenses) ? p.expenses : def.expenses,
+                        tasks: Array.isArray(p.tasks) ? p.tasks : def.tasks,
+                        notes: Array.isArray(p.notes) ? p.notes : def.notes,
+                        calcHistory: Array.isArray(p.calcHistory) ? p.calcHistory : []
+                    };
+                } catch (e) {
+                    return def;
+                }
+            }
+
+            function saveState() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+
+            function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.hi[k] || k; }
+            function catMeta(type, id) {
+                var list = I18N[state.lang].categories[type] || [];
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].id === id) return list[i];
+                }
+                return list[list.length - 1] || { label: id, icon: '📌', color: 'bg-slate-500' };
+            }
+
+            function showToast(msg) {
+                var el = $('toast');
+                $('toastInner').textContent = msg;
+                el.classList.remove('opacity-0', '-translate-y-3');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.add('opacity-0', '-translate-y-3');
+                }, 2100);
+            }
+
+            function openConfirm(title, msg, onOk) {
+                var m = $('confirmModal');
+                $('confirmTitle').textContent = title;
+                $('confirmMessage').textContent = msg;
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                var close = function () {
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    $('confirmOkBtn').onclick = null;
+                    $('confirmCancelBtn').onclick = null;
+                };
+                $('confirmOkBtn').onclick = function () { close(); onOk(); };
+                $('confirmCancelBtn').onclick = close;
+            }
+
+            // 3. थीम, भाषा और नेविगेशन
+            function applyTheme() {
+                var isDark = state.theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                $('themeToggleBtn').textContent = isDark ? '☀️' : '🌙';
+            }
+
+            function updateStaticTexts() {
+                document.documentElement.lang = state.lang;
+                document.querySelectorAll('[data-i18n]').forEach(function (el) {
+                    var v = t(el.getAttribute('data-i18n'));
+                    if (typeof v === 'string') el.textContent = v;
+                });
+                $('expTitle').placeholder = t('phExpTitle');
+                $('expAmount').placeholder = t('phExpAmount');
+                $('taskInput').placeholder = t('phTask');
+                $('noteTitle').placeholder = t('phNoteTitle');
+                $('noteContent').placeholder = t('phNoteContent');
+                $('noteSearch').placeholder = t('phNoteSearch');
+                var hr = new Date().getHours();
+                $('greetingText').textContent = hr < 12 ? t('greetMorning') : (hr < 17 ? t('greetAfternoon') : t('greetEvening'));
+                $('currentDateText').textContent = new Date().toLocaleDateString(state.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+                populateCategories();
+                populatePriorities();
+                updateHeaderTitle();
+                updateNoteFormMode();
+            }
+
+            function updateHeaderTitle() {
+                var map = { home: 'navHome', expenses: 'navExpenses', tasks: 'navTasks', notes: 'navNotes', calc: 'navCalc' };
+                $('pageTitle').textContent = t(map[state.activeTab] || 'navHome');
+            }
+
+            function switchTab(tab) {
+                state.activeTab = tab;
+                saveState();
+                document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+                var panel = $('tab-' + tab);
+                if (panel) panel.classList.remove('hidden');
+                document.querySelectorAll('.nav-btn').forEach(function (b) {
+                    b.className = b.dataset.tab === tab
+                        ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-semibold text-left bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 shadow-sm'
+                        : 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium text-left text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+                });
+                document.querySelectorAll('.mobile-nav-btn').forEach(function (b) {
+                    b.className = b.dataset.tab === tab
+                        ? 'mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60'
+                        : 'mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400';
+                });
+                updateHeaderTitle();
+                renderAll();
+            }
+
+            function populateCategories() {
+                var sel = $('expCategory'), prev = sel.value;
+                var list = I18N[state.lang].categories[txType];
+                sel.innerHTML = list.map(function (c) {
+                    return '<option value="' + c.id + '">' + c.icon + ' ' + esc(c.label) + '</option>';
+                }).join('');
+                if (list.some(function (c) { return c.id === prev; })) sel.value = prev;
+            }
+
+            function populatePriorities() {
+                var sel = $('taskPriority'), prev = sel.value || 'medium';
+                var p = I18N[state.lang].priorities;
+                sel.innerHTML = ['high', 'medium', 'low'].map(function (k) {
+                    return '<option value="' + k + '">' + esc(p[k].label) + '</option>';
+                }).join('');
+                sel.value = prev;
+            }
+
+            function setTxType(type) {
+                txType = type;
+                document.querySelectorAll('.tx-type-btn').forEach(function (b) {
+                    var active = b.dataset.txType === type;
+                    b.className = active
+                        ? 'tx-type-btn py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 shadow-sm ' + (type === 'expense' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')
+                        : 'tx-type-btn py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400';
+                });
+                populateCategories();
+            }
+
+            function updateNoteColorUI() {
+                document.querySelectorAll('.note-color-dot').forEach(function (d) {
+                    var on = d.dataset.noteColor === noteColor;
+                    d.classList.toggle('ring-2', on);
+                    d.classList.toggle('ring-offset-2', on);
+                    d.classList.toggle('ring-indigo-500', on);
+                    d.classList.toggle('opacity-65', !on);
+                });
+            }
+
+            function updateNoteFormMode() {
+                var editing = Boolean($('noteEditId').value);
+                $('noteFormTitle').textContent = editing ? t('editNote') : t('newNote');
+                $('saveNoteBtn').textContent = editing ? t('updateNote') : t('saveNote');
+                $('cancelNoteEditBtn').classList.toggle('hidden', !editing);
+            }
+
+            function resetNoteForm() {
+                $('noteForm').reset();
+                $('noteEditId').value = '';
+                noteColor = 'indigo';
+                updateNoteColorUI();
+                updateNoteFormMode();
+            }
+
+            // 4. रेंडर फ़ंक्शन
+            function totals() {
+                var inc = 0, exp = 0;
+                state.expenses.forEach(function (e) {
+                    if (e.type === 'income') inc += Number(e.amount) || 0;
+                    else exp += Number(e.amount) || 0;
+                });
+                return { inc: inc, exp: exp, bal: inc - exp };
+            }
+
+            function renderHome() {
+                var sm = totals();
+                var pending = state.tasks.filter(function (x) { return !x.done; });
+                $('homeBalance').textContent = fmtINR(sm.bal);
+                $('homeExpense').textContent = fmtINR(sm.exp);
+                $('homeTasksCount').textContent = pending.length;
+                $('homeNotesCount').textContent = state.notes.length;
+
+                $('homeRecentTasks').innerHTML = pending.length === 0
+                    ? '<p class="text-xs text-slate-500 py-2">' + esc(t('noTasksYet')) + '</p>'
+                    : pending.slice(0, 3).map(function (tk) {
+                        var pr = I18N[state.lang].priorities[tk.priority] || I18N[state.lang].priorities.medium;
+                        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"><input type="checkbox" data-tog-task="' + tk.id + '" class="w-4 h-4 accent-indigo-600 shrink-0"><span class="text-xs sm:text-sm font-medium truncate">' + esc(tk.title) + '</span></label><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ' + pr.cls + '">' + esc(pr.label) + '</span></div>';
+                    }).join('');
+
+                $('homeRecentExpenses').innerHTML = state.expenses.length === 0
+                    ? '<p class="text-xs text-slate-500 py-2">' + esc(t('noExpensesYet')) + '</p>'
+                    : state.expenses.slice(0, 3).map(function (it) {
+                        var m = catMeta(it.type, it.category), isInc = it.type === 'income';
+                        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="flex items-center gap-2 min-w-0"><span>' + m.icon + '</span><span class="text-xs sm:text-sm font-medium truncate">' + esc(it.title) + '</span></div><span class="text-xs sm:text-sm font-bold shrink-0 ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' + (isInc ? '+' : '-') + fmtINR(it.amount) + '</span></div>';
+                    }).join('');
+            }
+
+            function renderExpenses() {
+                var sm = totals();
+                $('expTotalIncome').textContent = fmtINR(sm.inc);
+                $('expTotalExpense').textContent = fmtINR(sm.exp);
+                $('expBalance').textContent = fmtINR(sm.bal);
+
+                document.querySelectorAll('.exp-filter').forEach(function (b) {
+                    b.className = b.dataset.expFilter === expFilter
+                        ? 'exp-filter px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+                        : 'exp-filter px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                });
+
+                var onlyExp = state.expenses.filter(function (e) { return e.type === 'expense'; });
+                if (onlyExp.length === 0) {
+                    $('categoryBreakdownList').innerHTML = '<p class="text-xs text-slate-500 py-1">' + esc(t('noBreakdown')) + '</p>';
+                } else {
+                    var sums = {};
+                    onlyExp.forEach(function (e) { sums[e.category] = (sums[e.category] || 0) + (Number(e.amount) || 0); });
+                    $('categoryBreakdownList').innerHTML = Object.entries(sums).sort(function (a, b) { return b[1] - a[1]; }).map(function (entry) {
+                        var m = catMeta('expense', entry[0]), val = entry[1];
+                        var pct = sm.exp > 0 ? Math.round((val / sm.exp) * 100) : 0;
+                        return '<div class="space-y-1"><div class="flex justify-between text-xs"><span>' + m.icon + ' ' + esc(m.label) + '</span><span class="font-semibold">' + fmtINR(val) + ' (' + pct + '%)</span></div><div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full ' + m.color + ' rounded-full" style="width:' + pct + '%"></div></div></div>';
+                    }).join('');
+                }
+
+                var list = state.expenses.filter(function (e) { return expFilter === 'all' || e.type === expFilter; });
+                $('expenseList').innerHTML = list.length === 0
+                    ? '<p class="text-xs text-slate-500 text-center py-5">' + esc(t('noExpensesYet')) + '</p>'
+                    : list.map(function (it) {
+                        var m = catMeta(it.type, it.category), isInc = it.type === 'income';
+                        return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center shrink-0">' + m.icon + '</div><div class="min-w-0"><p class="font-semibold text-sm truncate">' + esc(it.title) + '</p><p class="text-[11px] text-slate-500 truncate">' + esc(m.label) + ' • ' + esc(it.date || '') + '</p></div></div><div class="flex items-center gap-2 shrink-0"><span class="font-bold text-sm ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' + (isInc ? '+' : '-') + fmtINR(it.amount) + '</span><button type="button" data-del-exp="' + it.id + '" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500" aria-label="Delete">🗑️</button></div></div>';
+                    }).join('');
+            }
+
+            function renderTasks() {
+                var total = state.tasks.length;
+                var done = state.tasks.filter(function (x) { return x.done; }).length;
+                var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                $('taskProgressLabel').textContent = pct + '%';
+                $('taskProgressBar').style.width = pct + '%';
+                $('taskStatsText').textContent = I18N[state.lang].tasksFmt(done, total);
+                $('clearCompletedTasksBtn').classList.toggle('hidden', done === 0);
+
+                document.querySelectorAll('.task-filter').forEach(function (b) {
+                    b.className = b.dataset.taskFilter === taskFilter
+                        ? 'task-filter px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shrink-0'
+                        : 'task-filter px-4 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+                });
+
+                var list = state.tasks.filter(function (x) { return taskFilter === 'all' || (taskFilter === 'done' ? x.done : !x.done); });
+                $('taskList').innerHTML = list.length === 0
+                    ? '<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">' + esc(t('noTasksYet')) + '</div>'
+                    : list.map(function (tk) {
+                        var pr = I18N[state.lang].priorities[tk.priority] || I18N[state.lang].priorities.medium;
+                        return '<div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5"><label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"><input type="checkbox" ' + (tk.done ? 'checked' : '') + ' data-tog-task="' + tk.id + '" class="w-5 h-5 accent-indigo-600 shrink-0"><span class="text-sm font-medium break-words ' + (tk.done ? 'line-through text-slate-400' : '') + '">' + esc(tk.title) + '</span></label><div class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ' + pr.cls + '">' + esc(pr.label) + '</span><button type="button" data-del-task="' + tk.id + '" class="p-1.5 text-slate-400 hover:text-rose-500" aria-label="Delete">✖</button></div></div>';
+                    }).join('');
+            }
+
+            function renderNotes() {
+                var q = ($('noteSearch').value || '').trim().toLowerCase();
+                var list = state.notes.slice()
+                    .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0); })
+                    .filter(function (n) { return !q || (n.title || '').toLowerCase().indexOf(q) !== -1 || (n.content || '').toLowerCase().indexOf(q) !== -1; });
+                $('notesList').innerHTML = list.length === 0
+                    ? '<div class="sm:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">' + esc(t('noNotesYet')) + '</div>'
+                    : list.map(function (n) {
+                        return '<article class="rounded-2xl border p-4 flex flex-col justify-between gap-3 ' + (NOTE_CLS[n.color] || NOTE_CLS.indigo) + '"><div><div class="flex items-start justify-between gap-2 mb-1.5"><h5 class="font-bold text-sm break-words">' + esc(n.title) + '</h5><button type="button" data-pin-note="' + n.id + '" class="p-1 shrink-0 ' + (n.pinned ? 'opacity-100' : 'opacity-35') + '">📌</button></div><p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">' + esc(n.content) + '</p></div><div class="flex justify-end gap-2 pt-2 border-t border-black/5 dark:border-white/10"><button type="button" data-edit-note="' + n.id + '" class="px-2 py-1 rounded-lg text-xs hover:bg-black/5">✏️</button><button type="button" data-del-note="' + n.id + '" class="px-2 py-1 rounded-lg text-xs hover:bg-black/5">🗑️</button></div></article>';
+                    }).join('');
+            }
+
+            // 5. सुरक्षित कैलकुलेटर (बिना eval के)
+            function safeEval(expr) {
+                var norm = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                if (!/^[0-9+\-*/%. ]+$/.test(norm)) throw new Error('bad');
+                var tok = norm.match(/(\d*\.?\d+|[+\-*/%])/g);
+                if (!tok || !tok.length) return 0;
+                var vals = [];
+                for (var i = 0; i < tok.length; i++) {
+                    var c = tok[i];
+                    if (c === '-' && (i === 0 || '+-*/%'.indexOf(tok[i - 1]) !== -1) && i + 1 < tok.length) {
+                        vals.push(-parseFloat(tok[++i]));
+                    } else if ('+-*/%'.indexOf(c) !== -1) {
+                        vals.push(c);
+                    } else {
+                        var num = parseFloat(c);
+                        if (isNaN(num)) throw new Error('bad');
+                        vals.push(num);
+                    }
+                }
+                var p1 = [vals[0]];
+                if (typeof p1[0] !== 'number') throw new Error('bad');
+                for (var j = 1; j < vals.length; j += 2) {
+                    var op = vals[j], nx = vals[j + 1];
+                    if (typeof op !== 'string' || typeof nx !== 'number') continue;
+                    if (op === '*') p1[p1.length - 1] *= nx;
+                    else if (op === '/') { if (nx === 0) throw new Error('div0'); p1[p1.length - 1] /= nx; }
+                    else if (op === '%') p1[p1.length - 1] %= nx;
+                    else p1.push(op, nx);
+                }
+                var res = p1[0];
+                for (var k = 1; k < p1.length; k += 2) {
+                    if (p1[k] === '+') res += p1[k + 1];
+                    else if (p1[k] === '-') res -= p1[k + 1];
+                }
+                if (!isFinite(res)) throw new Error('bad');
+                return Math.round(res * 1e10) / 1e10;
+            }
+
+            function renderCalc() {
+                $('calcExpression').textContent = calcLastExpr;
+                $('calcDisplay').textContent = calcInput || '0';
+                $('calcHistoryList').innerHTML = !state.calcHistory.length
+                    ? '<p>' + esc(t('noCalcHistory')) + '</p>'
+                    : state.calcHistory.map(function (h) { return '<div class="truncate">' + esc(h) + '</div>'; }).join('');
+            }
+
+            function calcPress(val, action) {
+                if (action === 'clear') { calcInput = ''; calcLastExpr = ''; }
+                else if (action === 'backspace') calcInput = calcInput.slice(0, -1);
+                else if (action === 'equals') {
+                    if (!calcInput) return;
+                    try {
+                        var r = safeEval(calcInput);
+                        state.calcHistory.unshift(calcInput + ' = ' + r);
+                        state.calcHistory = state.calcHistory.slice(0, 8);
+                        calcLastExpr = calcInput + ' =';
+                        calcInput = String(r);
+                        saveState();
+                    } catch (e) { calcLastExpr = t('badExpr'); calcInput = ''; }
+                } else if (val) {
+                    var ops = ['+', '-', '×', '÷', '%'], last = calcInput.slice(-1);
+                    if (ops.indexOf(val) !== -1) {
+                        if (!calcInput && val !== '-') return;
+                        if (ops.indexOf(last) !== -1) { calcInput = calcInput.slice(0, -1) + val; renderCalc(); return; }
+                    }
+                    if (val === '.') {
+                        var part = calcInput.split(/[+\-×÷%]/).pop();
+                        if (part.indexOf('.') !== -1) return;
+                        if (!part) calcInput += '0';
+                    }
+                    calcInput += val;
+                }
+                renderCalc();
+            }
+
+            function renderAll() { renderHome(); renderExpenses(); renderTasks(); renderNotes(); renderCalc(); }
+
+            // 6. सभी बटन क्लिक और फ़ॉर्म इवेंट्स
+            function bindEvents() {
+                document.addEventListener('click', function (e) {
+                    var btn = e.target.closest('button');
+                    if (!btn) return;
+                    if (btn.dataset.tab) return switchTab(btn.dataset.tab);
+                    if (btn.dataset.quick) {
+                        var map = { expense: ['expenses', 'expTitle'], task: ['tasks', 'taskInput'], note: ['notes', 'noteTitle'] };
+                        var cfg = map[btn.dataset.quick];
+                        if (cfg) { switchTab(cfg[0]); setTimeout(function () { $(cfg[1]).focus(); }, 80); }
+                        return;
+                    }
+                    if (btn.dataset.txType) return setTxType(btn.dataset.txType);
+                    if (btn.dataset.expFilter) { expFilter = btn.dataset.expFilter; return renderExpenses(); }
+                    if (btn.dataset.taskFilter) { taskFilter = btn.dataset.taskFilter; return renderTasks(); }
+                    if (btn.dataset.noteColor) { noteColor = btn.dataset.noteColor; return updateNoteColorUI(); }
+                    if (btn.dataset.delExp) { state.expenses = state.expenses.filter(function (x) { return x.id !== btn.dataset.delExp; }); saveState(); renderAll(); return showToast(t('toastDeleted')); }
+                    if (btn.dataset.delTask) { state.tasks = state.tasks.filter(function (x) { return x.id !== btn.dataset.delTask; }); saveState(); renderAll(); return showToast(t('toastDeleted')); }
+                    if (btn.dataset.pinNote) {
+                        var np = state.notes.find(function (x) { return x.id === btn.dataset.pinNote; });
+                        if (np) { np.pinned = !np.pinned; saveState(); renderNotes(); }
+                        return;
+                    }
+                    if (btn.dataset.editNote) {
+                        var ne = state.notes.find(function (x) { return x.id === btn.dataset.editNote; });
+                        if (ne) { $('noteEditId').value = ne.id; $('noteTitle').value = ne.title; $('noteContent').value = ne.content; noteColor = ne.color || 'indigo'; updateNoteColorUI(); updateNoteFormMode(); $('noteTitle').focus(); }
+                        return;
+                    }
+                    if (btn.dataset.delNote) {
+                        state.notes = state.notes.filter(function (x) { return x.id !== btn.dataset.delNote; });
+                        if ($('noteEditId').value === btn.dataset.delNote) resetNoteForm();
+                        saveState(); renderAll(); return showToast(t('toastDeleted'));
+                    }
+                });
+
+                document.addEventListener('change', function (e) {
+                    var id = e.target.dataset && e.target.dataset.togTask;
+                    if (!id) return;
+                    var tk = state.tasks.find(function (x) { return x.id === id; });
+                    if (tk) { tk.done = !tk.done; saveState(); renderAll(); }
+                });
+
+                $('langToggleBtn').addEventListener('click', function () {
+                    state.lang = state.lang === 'hi' ? 'en' : 'hi';
+                    saveState(); updateStaticTexts(); renderAll();
+                });
+                $('themeToggleBtn').addEventListener('click', function () {
+                    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                    saveState(); applyTheme();
+                });
+
+                $('expenseForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var title = $('expTitle').value.trim(), amount = parseFloat($('expAmount').value);
+                    if (!title || isNaN(amount) || amount <= 0) return;
+                    state.expenses.unshift({ id: uid(), type: txType, title: title, amount: amount, category: $('expCategory').value, date: $('expDate').value || todayISO() });
+                    saveState(); e.target.reset(); $('expDate').value = todayISO(); setTxType(txType); renderAll(); showToast(t('toastExpAdded'));
+                });
+
+                $('taskForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var title = $('taskInput').value.trim();
+                    if (!title) return;
+                    state.tasks.unshift({ id: uid(), title: title, priority: $('taskPriority').value, done: false });
+                    saveState(); $('taskInput').value = ''; renderAll(); showToast(t('toastTaskAdded'));
+                });
+
+                $('clearCompletedTasksBtn').addEventListener('click', function () {
+                    state.tasks = state.tasks.filter(function (x) { return !x.done; });
+                    saveState(); renderAll(); showToast(t('toastDeleted'));
+                });
+
+                $('noteForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var eid = $('noteEditId').value, title = $('noteTitle').value.trim(), content = $('noteContent').value.trim();
+                    if (!title || !content) return;
+                    if (eid) {
+                        var n = state.notes.find(function (x) { return x.id === eid; });
+                        if (n) { n.title = title; n.content = content; n.color = noteColor; n.updatedAt = Date.now(); }
+                        showToast(t('toastNoteUpdated'));
+                    } else {
+                        state.notes.unshift({ id: uid(), title: title, content: content, color: noteColor, pinned: false, updatedAt: Date.now() });
+                        showToast(t('toastNoteSaved'));
+                    }
+                    saveState(); resetNoteForm(); renderAll();
+                });
+
+                $('cancelNoteEditBtn').addEventListener('click', resetNoteForm);
+                $('noteSearch').addEventListener('input', renderNotes);
+
+                $('calcKeypad').addEventListener('click', function (e) {
+                    var b = e.target.closest('button');
+                    if (b) calcPress(b.dataset.val, b.dataset.action);
+                });
+                $('clearCalcHistoryBtn').addEventListener('click', function () {
+                    state.calcHistory = []; saveState(); renderCalc();
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (state.activeTab !== 'calc' || ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(document.activeElement.tagName) !== -1) return;
+                    if (/[0-9.]/.test(e.key)) calcPress(e.key);
+                    else if (e.key === '+' || e.key === '-' || e.key === '%') calcPress(e.key);
+                    else if (e.key === '*') calcPress('×');
+                    else if (e.key === '/') { e.preventDefault(); calcPress('÷'); }
+                    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcPress(null, 'equals'); }
+                    else if (e.key === 'Backspace') calcPress(null, 'backspace');
+                    else if (e.key === 'Escape') calcPress(null, 'clear');
+                });
+
+                var onReset = function () {
+                    openConfirm(t('confirmResetTitle'), t('confirmResetMsg'), function () {
+                        state.expenses = []; state.tasks = []; state.notes = []; state.calcHistory = [];
+                        saveState(); renderAll(); showToast(t('toastReset'));
+                    });
+                };
+                $('sidebarResetBtn').addEventListener('click', onReset);
+                $('mobileResetBtn').addEventListener('click', onReset);
+            }
+
+            // 7. ऐप सुरक्षित रूप से शुरू करना
+            function init() {
+                try {
+                    state = loadState();
+                    $('expDate').value = todayISO();
+                    applyTheme();
+                    updateStaticTexts();
+                    updateNoteColorUI();
+                    setTxType('expense');
+                    bindEvents();
+                    switchTab(state.activeTab || 'home');
+                } catch (err) {
+                    var box = $('errorBanner');
+                    if (box) { box.textContent = 'App Error: ' + err.message; box.classList.remove('hidden'); }
+                }
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
+</body>
+</html>
