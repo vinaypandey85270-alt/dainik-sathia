@@ -1,0 +1,269 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <!-- मेटा टैग और रिस्पॉन्सिव व्यूपोर्ट -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>दैनिक साथी - स्मार्ट पर्सनल ऐप</title>
+
+    <!-- Tailwind CSS लोड करना -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind डार्क मोड और फ़ॉन्ट कॉन्फ़िगरेशन
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: हिंदी और अंग्रेज़ी की साफ़ पठनीयता के लिए -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- स्मूथ ट्रांज़िशन और कस्टम स्क्रॉलबार के लिए हल्का स्टाइल -->
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* स्क्रीन बदलने पर स्मूथ फ़ेड एनीमेशन */
+        .tab-panel {
+            animation: fadeSlideUp 0.25s ease-out;
+        }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* मोबाइल जैसा क्लीन स्क्रॉलबार */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.28);
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200 overflow-x-hidden">
+
+    <!-- डेस्कटॉप साइडबार नेविगेशन -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 sticky top-0 h-screen shrink-0 z-30">
+        <!-- ब्रांड लोगो -->
+        <div class="flex items-center gap-3 px-2 py-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 4.86L20 8.67l-4 3.9.94 5.5L12 15.48l-4.94 2.59.94-5.5-4-3.9 5.6-.81L12 3z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight" data-i18n="appName">दैनिक साथी</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="appTagline">आपका स्मार्ट सहायक</p>
+            </div>
+        </div>
+
+        <!-- डेस्कटॉप नेविगेशन बटन -->
+        <nav class="flex-1 space-y-1.5" id="desktopNav">
+            <button data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+                <span data-i18n="navHome">होम</span>
+            </button>
+            <button data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2m4-4H9m12 0a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span data-i18n="navExpenses">खर्चा हिसाब</span>
+            </button>
+            <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span data-i18n="navTasks">मेरे काम</span>
+            </button>
+            <button data-tab="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span data-i18n="navNotes">नोट्स</span>
+            </button>
+            <button data-tab="calc" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-medium transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-6 4h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+                <span data-i18n="navCalc">कैलकुलेटर</span>
+            </button>
+        </nav>
+
+        <!-- साइडबार फ़ुटर: सेटिंग और डेटा रीसेट -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <button id="sidebarResetBtn" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <span data-i18n="resetData">डेटा साफ़ करें</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- मुख्य कंटेंट एरिया -->
+    <div class="flex-1 flex flex-col min-h-screen w-full">
+
+        <!-- टॉप हेडर बार -->
+        <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <!-- मोबाइल लोगो -->
+                <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 4.86L20 8.67l-4 3.9.94 5.5L12 15.48l-4.94 2.59.94-5.5-4-3.9 5.6-.81L12 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 id="pageTitle" class="font-bold text-base sm:text-lg leading-tight" data-i18n="navHome">होम</h2>
+                    <p id="currentDateText" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400"></p>
+                </div>
+            </div>
+
+            <!-- राइट कंट्रोल बटन: भाषा और थीम -->
+            <div class="flex items-center gap-2">
+                <button id="langToggleBtn" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700" title="भाषा बदलें">
+                    EN / हिंदी
+                </button>
+                <button id="themeToggleBtn" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors border border-slate-200 dark:border-slate-700" aria-label="Theme Toggle">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- स्क्रॉल करने योग्य मुख्य पैनल -->
+        <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-10 space-y-5">
+
+            <!-- ================= टैब 1: होम डैशबोर्ड ================= -->
+            <section id="tab-home" class="tab-panel space-y-5">
+                <!-- स्वागत कार्ड -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-5 sm:p-7 shadow-xl shadow-indigo-500/20">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
+                    <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-300/20 blur-2xl"></div>
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <p id="greetingText" class="text-indigo-100 text-sm font-medium mb-1">नमस्ते 👋</p>
+                            <h3 class="text-2xl sm:text-3xl font-bold tracking-tight" data-i18n="heroTitle">आपका दिन शुभ हो!</h3>
+                            <p class="text-indigo-100/90 text-xs sm:text-sm mt-1.5" data-i18n="heroSub">अपने खर्च, काम और नोट्स एक ही जगह संभालें।</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
+                            <p class="text-xs text-indigo-100" data-i18n="currentBalance">मौजूदा बैलेंस</p>
+                            <p id="homeBalance" class="text-2xl font-bold mt-0.5">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- समरी कार्ड ग्रिड -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <button onclick="switchTab('expenses')" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="totalExpense">कुल खर्च</p>
+                        <p id="homeExpense" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">₹0</p>
+                    </button>
+
+                    <button onclick="switchTab('tasks')" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="pendingTasks">बाकी काम</p>
+                        <p id="homeTasksCount" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">0</p>
+                    </button>
+
+                    <button onclick="switchTab('notes')" class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-2 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="savedNotes">सेव नोट्स</p>
+                        <p id="homeNotesCount" class="text-lg sm:text-xl font-bold mt-0.5 text-slate-900 dark:text-white">0</p>
+                    </button>
+                </div>
+
+                <!-- त्वरित बटन (Quick Actions) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+                    <h4 class="font-bold text-sm sm:text-base mb-3" data-i18n="quickActions">त्वरित काम</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button onclick="quickAction('expense')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-medium transition-colors">
+                            <span class="text-xl">➕</span>
+                            <span data-i18n="addExpenseBtn">खर्च जोड़ें</span>
+                        </button>
+                        <button onclick="quickAction('task')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium transition-colors">
+                            <span class="text-xl">✅</span>
+                            <span data-i18n="addTaskBtn">नया काम</span>
+                        </button>
+                        <button onclick="quickAction('note')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-medium transition-colors">
+                            <span class="text-xl">📝</span>
+                            <span data-i18n="addNoteBtn">नोट लिखें</span>
+                        </button>
+                        <button onclick="switchTab('calc')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-medium transition-colors">
+                            <span class="text-xl">🧮</span>
+                            <span data-i18n="openCalcBtn">कैलकुलेटर</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- हाल की गतिविधि (Recent Activity) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-sm sm:text-base" data-i18n="recentTasks">आने वाले काम</h4>
+                            <button onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="seeAll">सभी देखें</button>
+                        </div>
+                        <div id="homeRecentTasks" class="space-y-2"></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-sm sm:text-base" data-i18n="recentExpenses">हाल के लेन-देन</h4>
+                            <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="seeAll">सभी देखें</button>
+                        </div>
+                        <div id="homeRecentExpenses" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- मोबाइल डेटा रीसेट बटन -->
+                <div class="md:hidden pt-1 text-center">
+                    <button id="mobileResetBtn" class="inline-flex items-center gap-1.5 text-xs text-rose-500 hover:text-rose-600 py-2 px-3 rounded-xl">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        <span data-i18n="resetData">डेटा साफ़ करें</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= टैब 2: खर्चा हिसाब ================= -->
+            <section id="tab-expenses" class="tab-panel hidden space-y-5">
+                <!-- आय / खर्च / बैलेंस कार्ड -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4">
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="income">आमदनी</p>
+                        <p id="expTotalIncome" class="text-sm sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-s
